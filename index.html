@@ -1,0 +1,2741 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>คู่มือ React + TypeScript ฉบับสมบูรณ์ (ภาษาไทย)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fbfaf7;
+        --surface: #ffffff;
+        --surface-2: #f4f2ec;
+        --text: #23262e;
+        --muted: #6a7180;
+        --faint: #9aa0ac;
+        --border: #e7e3da;
+        --border-strong: #d8d3c7;
+        --accent: #e0623b;
+        --accent-soft: #fbeae2;
+        --accent-2: #2c7a6f;
+        --side-bg: #15181f;
+        --side-2: #1d212b;
+        --side-text: #aeb5c2;
+        --side-dim: #6c7484;
+        --side-head: #7e8696;
+        --code-bg: #1a1e27;
+        --code-text: #e4e7ec;
+        --tip-bg: #eaf4f1;
+        --tip-bd: #2c7a6f;
+        --warn-bg: #fbf0e6;
+        --warn-bd: #d9852e;
+        --shadow:
+          0 1px 2px rgba(20, 22, 28, 0.04), 0 8px 28px rgba(20, 22, 28, 0.06);
+        --radius: 14px;
+      }
+      [data-theme="dark"] {
+        --bg: #0f1117;
+        --surface: #161a22;
+        --surface-2: #1b2029;
+        --text: #e6e8ec;
+        --muted: #9aa2b0;
+        --faint: #6b7280;
+        --border: #262b36;
+        --border-strong: #323845;
+        --accent: #f0795a;
+        --accent-soft: #2a1e1a;
+        --accent-2: #46b7a6;
+        --tip-bg: #16241f;
+        --tip-bd: #46b7a6;
+        --warn-bg: #2a2014;
+        --warn-bd: #d9852e;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+      body {
+        font-family:
+          "IBM Plex Sans Thai", "Tahoma", "Leelawadee UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.78;
+        font-size: 16.5px;
+        -webkit-font-smoothing: antialiased;
+        font-weight: 400;
+        transition:
+          background 0.3s,
+          color 0.3s;
+      }
+      #progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0;
+        z-index: 100;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.12s ease-out;
+      }
+
+      /* ---------- sidebar ---------- */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 272px;
+        height: 100vh;
+        overflow-y: auto;
+        background: var(--side-bg);
+        color: var(--side-text);
+        z-index: 60;
+        padding: 26px 16px 60px;
+        border-right: 1px solid #000;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 8px 4px;
+      }
+      .brand .logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex: none;
+        background: linear-gradient(135deg, var(--accent), #b8431f);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 700;
+        font-family: "IBM Plex Mono";
+        font-size: 18px;
+        box-shadow: 0 6px 16px rgba(224, 98, 59, 0.35);
+      }
+      .brand h1 {
+        font-size: 15.5px;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.3;
+      }
+      .brand span {
+        display: block;
+        font-size: 11.5px;
+        color: var(--side-dim);
+        font-weight: 400;
+      }
+      .nav-search {
+        margin: 18px 6px 8px;
+      }
+      .nav-search input {
+        width: 100%;
+        background: var(--side-2);
+        border: 1px solid #2b313d;
+        color: var(--side-text);
+        padding: 9px 12px;
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 13.5px;
+        outline: none;
+      }
+      .nav-search input:focus {
+        border-color: var(--accent);
+      }
+      .nav-search input::placeholder {
+        color: var(--side-dim);
+      }
+      nav {
+        margin-top: 8px;
+      }
+      .nav-group {
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--side-head);
+        margin: 18px 12px 6px;
+        font-weight: 600;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--side-text);
+        text-decoration: none;
+        font-size: 13.8px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        transition: 0.15s;
+        font-weight: 400;
+      }
+      nav a .nx {
+        font-family: "IBM Plex Mono";
+        font-size: 11px;
+        color: var(--side-dim);
+        min-width: 16px;
+      }
+      nav a:hover {
+        background: var(--side-2);
+        color: #fff;
+      }
+      nav a.active {
+        background: linear-gradient(
+          90deg,
+          rgba(224, 98, 59, 0.18),
+          transparent
+        );
+        color: #fff;
+        box-shadow: inset 3px 0 0 var(--accent);
+      }
+      nav a.active .nx {
+        color: var(--accent);
+      }
+
+      /* ---------- main ---------- */
+      .main {
+        margin-left: 272px;
+        padding: 0 0 120px;
+      }
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 0 28px;
+      }
+      .topbar {
+        display: none;
+      }
+
+      /* hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border);
+        background:
+          radial-gradient(
+            900px 360px at 78% -10%,
+            var(--accent-soft),
+            transparent 60%
+          ),
+          linear-gradient(180deg, var(--surface), var(--bg));
+      }
+      .hero-inner {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 64px 28px 50px;
+      }
+      .hero .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "IBM Plex Mono";
+        font-size: 12.5px;
+        color: var(--accent-2);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 5px 13px;
+        border-radius: 999px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow);
+      }
+      .hero .eyebrow b {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        display: inline-block;
+      }
+      .hero h2 {
+        font-size: clamp(34px, 6vw, 52px);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.5px;
+      }
+      .hero h2 .grad {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p.lead {
+        font-size: 18px;
+        color: var(--muted);
+        margin-top: 18px;
+        max-width: 640px;
+      }
+      .hero .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 26px;
+      }
+      .hero .meta span {
+        font-size: 12.5px;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 6px 13px;
+        border-radius: 8px;
+      }
+
+      /* sections */
+      section {
+        padding-top: 54px;
+      }
+      .sec-no {
+        font-family: "IBM Plex Mono";
+        font-size: 13px;
+        color: var(--accent);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+      }
+      h2.sec-title {
+        font-size: 30px;
+        font-weight: 700;
+        margin: 6px 0 6px;
+        letter-spacing: -0.3px;
+        line-height: 1.2;
+      }
+      .sec-sub {
+        color: var(--muted);
+        font-size: 16px;
+        margin-bottom: 22px;
+      }
+      h3 {
+        font-size: 21px;
+        font-weight: 600;
+        margin: 34px 0 10px;
+        letter-spacing: -0.2px;
+      }
+      h4 {
+        font-size: 16.5px;
+        font-weight: 600;
+        margin: 22px 0 6px;
+        color: var(--text);
+      }
+      p {
+        margin: 11px 0;
+      }
+      .lead2 {
+        font-size: 17px;
+        color: var(--muted);
+      }
+      ul,
+      ol {
+        margin: 12px 0 12px 4px;
+        padding-left: 22px;
+      }
+      li {
+        margin: 6px 0;
+      }
+      strong {
+        font-weight: 600;
+      }
+      code:not(pre code) {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.86em;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        padding: 2px 6px;
+        border-radius: 6px;
+        color: var(--accent-2);
+      }
+      [data-theme="dark"] code:not(pre code) {
+        color: var(--accent);
+      }
+      a.link {
+        color: var(--accent-2);
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+      }
+      a.link:hover {
+        border-bottom-color: var(--accent-2);
+      }
+      hr.div {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 40px 0;
+      }
+
+      /* code block */
+      figure.code {
+        margin: 18px 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--code-bg);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      figure.code .cap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+      }
+      .dots i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .dots i:nth-child(1) {
+        background: #ff5f56;
+      }
+      .dots i:nth-child(2) {
+        background: #ffbd2e;
+      }
+      .dots i:nth-child(3) {
+        background: #27c93f;
+      }
+      .cap .lang {
+        font-family: "IBM Plex Mono";
+        font-size: 11.5px;
+        color: #8b93a6;
+        margin-left: 4px;
+      }
+      .cap .copy {
+        margin-left: auto;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #c7cdd9;
+        font-family: "IBM Plex Mono";
+        font-size: 11.5px;
+        padding: 4px 11px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .cap .copy:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+      .cap .copy.done {
+        color: #27c93f;
+        border-color: rgba(39, 201, 63, 0.4);
+      }
+      figure.code pre {
+        margin: 0;
+        padding: 16px 18px;
+        overflow-x: auto;
+      }
+      figure.code code {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13.6px;
+        line-height: 1.7;
+        color: var(--code-text);
+        white-space: pre;
+        display: block;
+      }
+      .t-com {
+        color: #6b7689;
+        font-style: italic;
+      }
+      .t-str {
+        color: #e0b06a;
+      }
+      .t-kw {
+        color: #ff7e9c;
+      }
+      .t-num {
+        color: #c39bff;
+      }
+      .t-tag {
+        color: #5fc9e0;
+      }
+      .t-bi {
+        color: #6fd0b4;
+      }
+
+      /* callouts */
+      .callout {
+        border-radius: 12px;
+        padding: 14px 18px 14px 16px;
+        margin: 18px 0;
+        font-size: 15.2px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .callout .h {
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 3px;
+      }
+      .callout .ic {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        flex: none;
+        color: #fff;
+      }
+      .callout.tip {
+        background: var(--tip-bg);
+        border-color: var(--tip-bd);
+      }
+      .callout.tip .ic {
+        background: var(--tip-bd);
+      }
+      .callout.warn {
+        background: var(--warn-bg);
+        border-color: var(--warn-bd);
+      }
+      .callout.warn .ic {
+        background: var(--warn-bd);
+      }
+      .callout.key {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+      }
+      .callout.key .ic {
+        background: var(--accent);
+      }
+
+      /* glossary */
+      .gtools {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--bg);
+        padding: 14px 0 8px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 6px;
+      }
+      .gsearch {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 11px;
+        padding: 10px 14px;
+        box-shadow: var(--shadow);
+      }
+      .gsearch input {
+        flex: 1;
+        border: none;
+        background: none;
+        outline: none;
+        font-family: inherit;
+        font-size: 15.5px;
+        color: var(--text);
+      }
+      .gsearch .ico {
+        color: var(--faint);
+      }
+      .gcount {
+        font-family: "IBM Plex Mono";
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 11px;
+      }
+      .chip {
+        font-size: 12.8px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--muted);
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: 0.15s;
+        font-family: inherit;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+      }
+      .chip.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .gcat {
+        font-size: 13px;
+        font-family: "IBM Plex Mono";
+        letter-spacing: 0.05em;
+        color: var(--accent-2);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin: 26px 0 8px;
+      }
+      .grow {
+        display: grid;
+        grid-template-columns: 215px 1fr;
+        gap: 16px;
+        padding: 12px 4px;
+        border-bottom: 1px solid var(--border);
+      }
+      .grow .term {
+        font-family: "IBM Plex Mono";
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .grow .def {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .gempty {
+        color: var(--muted);
+        padding: 30px 4px;
+        font-style: italic;
+      }
+
+      /* interview */
+      .qa {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 12px 0;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .qa summary {
+        cursor: pointer;
+        padding: 15px 18px;
+        font-weight: 600;
+        font-size: 16px;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .qa summary::-webkit-details-marker {
+        display: none;
+      }
+      .qa summary .qmark {
+        font-family: "IBM Plex Mono";
+        color: var(--accent);
+        font-weight: 700;
+        flex: none;
+      }
+      .qa summary .arr {
+        margin-left: auto;
+        color: var(--faint);
+        transition: 0.2s;
+      }
+      .qa[open] summary .arr {
+        transform: rotate(90deg);
+      }
+      .qa .ans {
+        padding: 0 18px 16px 47px;
+        color: var(--muted);
+        font-size: 15.3px;
+      }
+      .qa .ans p {
+        margin: 8px 0;
+      }
+
+      /* float controls */
+      .fctl {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 50;
+      }
+      .fbtn {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        transition: 0.15s;
+      }
+      .fbtn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .footer {
+        margin-top: 60px;
+        padding-top: 26px;
+        border-top: 1px solid var(--border);
+        color: var(--faint);
+        font-size: 13.5px;
+      }
+      .footer b {
+        color: var(--muted);
+      }
+
+      /* mobile */
+      .scrim {
+        display: none;
+      }
+      @media (max-width: 1000px) {
+        .sidebar {
+          transform: translateX(-100%);
+          transition: transform 0.25s;
+          box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+        }
+        body.nav-open .sidebar {
+          transform: none;
+        }
+        body.nav-open .scrim {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.45);
+          z-index: 55;
+        }
+        .main {
+          margin-left: 0;
+        }
+        .topbar {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          position: sticky;
+          top: 0;
+          z-index: 40;
+          background: var(--bg);
+          border-bottom: 1px solid var(--border);
+          padding: 11px 16px;
+        }
+        .topbar .menu {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          border: 1px solid var(--border-strong);
+          background: var(--surface);
+          cursor: pointer;
+          font-size: 18px;
+        }
+        .topbar .tt {
+          font-weight: 600;
+          font-size: 15px;
+        }
+        .grow {
+          grid-template-columns: 1fr;
+          gap: 3px;
+        }
+      }
+      @media (max-width: 560px) {
+        body {
+          font-size: 16px;
+        }
+        .wrap,
+        .hero-inner {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+        .hero-inner {
+          padding-top: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress"></div>
+    <div
+      class="scrim"
+      onclick="document.body.classList.remove('nav-open')"
+    ></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo">⚛</div>
+        <h1>React + TS<span>คู่มือฉบับภาษาไทย</span></h1>
+      </div>
+      <div class="nav-search">
+        <input id="navFilter" type="text" placeholder="กรองหัวข้อ…" />
+      </div>
+      <nav id="nav">
+        <div class="nav-group">เริ่มต้น</div>
+        <a href="#start"><span class="nx">00</span> เริ่มต้นที่นี่</a>
+        <div class="nav-group">พื้นฐานที่ต้องมี</div>
+        <a href="#js"><span class="nx">01</span> JavaScript ที่ต้องรู้</a>
+        <a href="#ts"><span class="nx">02</span> TypeScript</a>
+        <div class="nav-group">หัวใจ React</div>
+        <a href="#react"><span class="nx">03</span> พื้นฐาน React</a>
+        <a href="#hooks"><span class="nx">04</span> React Hooks เจาะลึก</a>
+        <a href="#react-ts"><span class="nx">05</span> React + TypeScript</a>
+        <div class="nav-group">รอบตัว React</div>
+        <a href="#css"><span class="nx">06</span> CSS สำหรับ React</a>
+        <a href="#git"><span class="nx">07</span> Git พื้นฐาน</a>
+        <a href="#advanced"><span class="nx">08</span> React ขั้นสูง</a>
+        <a href="#setup"><span class="nx">09</span> ตั้งค่าโปรเจกต์จริง</a>
+        <div class="nav-group">อ้างอิง & เตรียมตัว</div>
+        <a href="#glossary"><span class="nx">10</span> คำศัพท์ทั้งหมด</a>
+        <a href="#interview"><span class="nx">11</span> เตรียมสัมภาษณ์งาน</a>
+        <a href="#next"><span class="nx">12</span> ก้าวต่อไป</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <button
+          class="menu"
+          onclick="document.body.classList.toggle('nav-open')"
+        >
+          ☰
+        </button>
+        <div class="tt">React + TypeScript</div>
+      </div>
+
+      <!-- ========== HERO ========== -->
+      <header class="hero">
+        <div class="hero-inner">
+          <span class="eyebrow"
+            ><b></b> คู่มือฉบับสมบูรณ์ · สำหรับมือใหม่ถึงพร้อมสัมภาษณ์งาน</span
+          >
+          <h2>
+            เรียน <span class="grad">React + TypeScript</span
+            ><br />ตั้งแต่ศูนย์จนเขียนเองได้
+          </h2>
+          <p class="lead">
+            รวมทุกอย่างที่ต้องรู้ไว้ในหน้าเดียว เรียงจากพื้นฐานไปขั้นสูง
+            อธิบายเป็นภาษาไทยเข้าใจง่าย พร้อมตัวอย่างโค้ดจริง
+            คำศัพท์สำคัญที่ค้นหาได้ และคำถามสัมภาษณ์งานที่เจอบ่อย
+          </p>
+          <div class="meta">
+            <span>⏱ อ่านจบเข้าใจภาพรวมได้</span>
+            <span>🔎 ค้นหาคำศัพท์ได้</span>
+            <span>💼 เตรียมสัมภาษณ์งาน</span>
+            <span>🌙 มีโหมดมืด</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap">
+        <!-- ========== 00 START ========== -->
+        <section id="start">
+          <div class="sec-no">00</div>
+          <h2 class="sec-title">เริ่มต้นที่นี่</h2>
+          <p class="sec-sub">
+            วิธีใช้คู่มือนี้ให้คุ้มที่สุด และภาพรวมของเส้นทางการเรียน
+          </p>
+          <p class="lead2">
+            React
+            คือเครื่องมือยอดนิยมที่สุดตัวหนึ่งสำหรับสร้างหน้าเว็บที่โต้ตอบกับผู้ใช้ได้
+            ส่วน TypeScript คือ JavaScript ที่ฉลาดขึ้น
+            เพิ่มการตรวจสอบชนิดข้อมูลให้โค้ดปลอดภัยและดูเป็นมืออาชีพ
+            บริษัทส่วนใหญ่ในปัจจุบันใช้สองอย่างนี้คู่กัน
+            การเข้าใจมันคือใบเบิกทางสำคัญสู่งานสาย Frontend
+          </p>
+
+          <h3>เรียนตามลำดับนี้</h3>
+          <p>แต่ละบทต่อยอดจากบทก่อนหน้า ถ้าเพิ่งเริ่ม แนะนำให้อ่านเรียงลงมา:</p>
+          <ol>
+            <li>
+              <strong>พื้นฐาน JavaScript &amp; TypeScript</strong> — รากฐานที่
+              React ยืนอยู่ ข้ามไม่ได้
+            </li>
+            <li>
+              <strong>พื้นฐาน React &amp; Hooks</strong> — หัวใจหลัก:
+              คอมโพเนนต์, props, state
+            </li>
+            <li>
+              <strong>React + TypeScript</strong> —
+              รวมสองอย่างเข้าด้วยกันแบบที่ใช้งานจริง
+            </li>
+            <li>
+              <strong>CSS, Git, ขั้นสูง</strong> —
+              ทักษะรอบตัวที่ทำให้คุณทำงานเป็นทีมและทำโปรเจกต์จริงได้
+            </li>
+            <li>
+              <strong>คำศัพท์ &amp; สัมภาษณ์งาน</strong> — เปิดทบทวนได้ตลอด
+            </li>
+          </ol>
+
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> เคล็ดลับการเรียน</div>
+            อย่าท่องจำทุกอย่าง — อ่านให้คุ้นตา แล้ว
+            <strong>ลงมือพิมพ์โค้ดตามจริง</strong>
+            ความเข้าใจมาจากการลองผิดลองถูก ไม่ใช่การอ่านอย่างเดียว
+            เปิดไฟล์นี้ไว้ข้าง ๆ VS Code แล้วลองทำไปทีละนิด
+          </div>
+          <div class="callout key">
+            <div class="h"><span class="ic">★</span> เป้าหมายของคุณ</div>
+            เมื่ออ่านจบและฝึกตามจนคล่อง คุณจะ
+            <strong
+              >อ่านโค้ด React เข้าใจ เขียนคอมโพเนนต์เองได้
+              และตอบคำถามสัมภาษณ์งานพื้นฐานได้อย่างมั่นใจ</strong
+            >
+          </div>
+        </section>
+
+        <!-- ========== 01 JAVASCRIPT ========== -->
+        <section id="js">
+          <div class="sec-no">01</div>
+          <h2 class="sec-title">JavaScript ที่ต้องรู้ก่อน</h2>
+          <p class="sec-sub">
+            React คือ JavaScript เข้าใจสิ่งเหล่านี้ก่อน
+            แล้วทุกอย่างจะง่ายขึ้นมาก
+          </p>
+
+          <h3>ตัวแปร: let และ const</h3>
+          <p>
+            ตัวแปรคือกล่องเก็บข้อมูลที่ตั้งชื่อได้ ใช้
+            <code>const</code> เมื่อค่าจะไม่ถูกกำหนดใหม่ และใช้
+            <code>let</code> เมื่อค่าจะเปลี่ยนภายหลัง หลีกเลี่ยง
+            <code>var</code> ซึ่งเป็นของเก่าและมีพฤติกรรมชวนสับสน
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            const name = "Somchai";   // ค่าคงที่ จะกำหนดใหม่ไม่ได้
+            let count = 0;            // เปลี่ยนค่าได้
+            count = count + 1;        // ตอนนี้ count เท่ากับ 1
+          </script>
+          <div class="callout warn">
+            <div class="h"><span class="ic">!</span> เข้าใจให้ตรง</div>
+            <code>const</code> ไม่ได้แปลว่า "ห้ามเปลี่ยนทุกอย่าง" — มันแค่ห้าม
+            <em>กำหนดค่าใหม่ทั้งก้อน</em> ถ้าเป็นอ็อบเจกต์หรืออาเรย์
+            คุณยังแก้ข้างในได้ (แต่ใน React เราเลี่ยงการแก้ตรง ๆ
+            จะอธิบายภายหลัง)
+          </div>
+
+          <h3>ชนิดข้อมูลพื้นฐาน</h3>
+          <p>
+            ข้อมูลที่พบบ่อย: ข้อความ (string), ตัวเลข (number), ค่าจริง/เท็จ
+            (boolean), อาเรย์ (array) และอ็อบเจกต์ (object)
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            const text = "hello";                  // string ข้อความ
+            const age = 25;                        // number ตัวเลข
+            const isActive = true;                 // boolean จริง/เท็จ
+            const fruits = ["apple", "banana"];    // array รายการ
+            const user = { name: "Ann", age: 30 }; // object ข้อมูลเป็นคู่ key:value
+          </script>
+
+          <h3>ฟังก์ชันและ Arrow Function</h3>
+          <p>
+            ฟังก์ชันคือชุดคำสั่งที่ทำงานเมื่อถูกเรียก รับค่าเข้า (พารามิเตอร์)
+            และส่งค่าออก (return) ได้ ใน React เราเขียนแบบ arrow function
+            บ่อยมากเพราะสั้นและอ่านง่าย
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            // แบบปกติ
+            function add(a, b) {
+              return a + b;
+            }
+
+            // แบบ arrow function — นิยมใน React
+            const add = (a, b) => a + b;
+
+            add(2, 3); // ได้ 5
+          </script>
+
+          <h3>วนลูปข้อมูลด้วย map และ filter</h3>
+          <p>
+            <code>map</code> แปลงสมาชิกทุกตัวในอาเรย์เป็นค่าใหม่ ส่วน
+            <code>filter</code> คัดเอาเฉพาะตัวที่ผ่านเงื่อนไข
+            สองตัวนี้ใช้ตลอดเวลาเมื่อต้องแสดงรายการใน React
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            const numbers = [1, 2, 3, 4];
+
+            const doubled = numbers.map(n => n * 2);          // [2, 4, 6, 8]
+            const evens   = numbers.filter(n => n % 2 === 0); // [2, 4]
+          </script>
+
+          <h3>Destructuring และ Spread (...)</h3>
+          <p>
+            <strong>Destructuring</strong>
+            ดึงค่าจากอ็อบเจกต์/อาเรย์ออกมาเป็นตัวแปรอย่างรวบรัด
+            <strong>Spread (...)</strong> กระจายค่าออกมาเพื่อคัดลอกหรือรวมข้อมูล
+            ทั้งคู่พบได้ทุกที่ในโค้ด React
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            const user = { name: "Ann", age: 30 };
+            const { name, age } = user;   // ดึง name และ age ออกมาเป็นตัวแปร
+
+            const a = [1, 2];
+            const b = [...a, 3, 4];       // [1, 2, 3, 4] — คัดลอก a แล้วเติม 3,4
+
+            const updated = { ...user, age: 31 }; // คัดลอก user แล้วเปลี่ยน age
+          </script>
+
+          <h3>Template Literal</h3>
+          <p>
+            ใช้ backtick (`) เพื่อแทรกตัวแปรลงในข้อความด้วย
+            <code>${ }</code> แทนการต่อสตริงด้วยเครื่องหมายบวก
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            const name = "Ann";
+            const greeting = `สวัสดี ${name} ยินดีต้อนรับ`;
+          </script>
+
+          <h3>การทำงานแบบรอผล: Promise และ async/await</h3>
+          <p>
+            งานบางอย่างใช้เวลา เช่น ดึงข้อมูลจากเซิร์ฟเวอร์
+            <strong>Promise</strong> คือตัวแทนของผลลัพธ์ที่จะมาในอนาคต ส่วน
+            <strong>async/await</strong>
+            ทำให้เขียนโค้ดที่ต้องรอผลอ่านง่ายเหมือนโค้ดปกติ
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            async function loadUser() {
+              const res = await fetch("https://api.example.com/user");
+              const data = await res.json();   // รอจนได้ข้อมูล
+              return data;
+            }
+          </script>
+
+          <h3>Module: import และ export</h3>
+          <p>
+            โค้ดสมัยใหม่ถูกแบ่งเป็นไฟล์ย่อย ใช้
+            <code>export</code> ส่งออกสิ่งที่อยากให้ไฟล์อื่นใช้ และ
+            <code>import</code> ดึงเข้ามาใช้ ทุกโปรเจกต์ React ทำงานแบบนี้
+          </p>
+          <script type="text/plain" data-lang="javascript">
+            // ไฟล์ math.js
+            export const add = (a, b) => a + b;
+            export default function multiply(a, b) { return a * b; }
+
+            // ไฟล์ app.js
+            import multiply, { add } from "./math";
+          </script>
+        </section>
+
+        <!-- ========== 02 TYPESCRIPT ========== -->
+        <section id="ts">
+          <div class="sec-no">02</div>
+          <h2 class="sec-title">TypeScript</h2>
+          <p class="sec-sub">
+            JavaScript ที่ฉลาดขึ้น — เพิ่ม "ชนิดข้อมูล"
+            เพื่อจับบั๊กก่อนโปรแกรมรัน
+          </p>
+          <p class="lead2">
+            TypeScript คือ JavaScript ที่เพิ่มเรื่องชนิดข้อมูล (type) เข้ามา
+            มันช่วยให้คุณบอกได้ชัดเจนว่าตัวแปรหรือฟังก์ชันควรรับ-ส่งข้อมูลแบบไหน
+            จึงจับข้อผิดพลาดได้ตั้งแต่ตอนเขียน ก่อนโปรแกรมจะรันจริง
+            นี่คือเหตุผลที่โปรเจกต์มืออาชีพเลือกใช้
+          </p>
+
+          <h3>ทำไมต้องใช้</h3>
+          <ul>
+            <li>
+              <strong>จับบั๊กเร็วขึ้น</strong> — เช่น
+              เผลอส่งข้อความเข้าไปในที่ที่ต้องการตัวเลข จะถูกเตือนทันที
+            </li>
+            <li>
+              <strong>แนะนำโค้ดอัตโนมัติแม่นขึ้น</strong> — VS Code
+              รู้ว่าตัวแปรมีอะไรให้ใช้บ้าง
+            </li>
+            <li>
+              <strong>โค้ดอ่านง่าย</strong> — รู้ทันทีว่าข้อมูลแต่ละตัวคืออะไร
+              เหมาะกับทีมและโปรเจกต์ใหญ่
+            </li>
+          </ul>
+
+          <h3>การระบุชนิดข้อมูล (Type Annotation)</h3>
+          <p>
+            เติมเครื่องหมาย <code>:</code> ตามด้วยชนิดข้อมูล
+            เพื่อบอกว่าตัวแปรนั้นเก็บอะไร
+          </p>
+          <script type="text/plain" data-lang="typescript">
+            let title: string = "React";
+            let count: number = 10;
+            let isReady: boolean = false;
+            let tags: string[] = ["web", "ui"];   // อาเรย์ของ string
+          </script>
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> Type Inference</div>
+            ส่วนใหญ่ไม่ต้องระบุชนิดเอง TypeScript
+            <strong>เดาให้อัตโนมัติ</strong>จากค่าเริ่มต้น เช่น
+            <code>let count = 10</code> มันรู้เองว่าเป็น number
+            เราระบุเองเมื่ออยากชัดเจนเป็นพิเศษเท่านั้น
+          </div>
+
+          <h3>ฟังก์ชันที่มีชนิดข้อมูล</h3>
+          <script type="text/plain" data-lang="typescript">
+            function add(a: number, b: number): number {
+              return a + b;
+            }
+          </script>
+
+          <h3>interface และ type</h3>
+          <p>
+            เมื่อต้องการอธิบายโครงสร้างของอ็อบเจกต์ ใช้
+            <code>interface</code> หรือ <code>type</code> ทั้งสองคล้ายกันมาก ใน
+            React มักใช้บรรยายหน้าตาของ props
+          </p>
+          <script type="text/plain" data-lang="typescript">
+            interface User {
+              name: string;
+              age: number;
+              email?: string;   // เครื่องหมาย ? = ไม่บังคับ (optional)
+            }
+
+            const u: User = { name: "Ann", age: 30 };
+          </script>
+
+          <h3>Union Type และ Literal Type</h3>
+          <p>
+            <strong>Union</strong> บอกว่าค่าเป็นได้หลายแบบ คั่นด้วย
+            <code>|</code> เมื่อจำกัดเป็นค่าข้อความเจาะจง จะเรียกว่า
+            <strong>literal type</strong>
+          </p>
+          <script type="text/plain" data-lang="typescript">
+            let id: string | number;          // เป็น string หรือ number ก็ได้
+            let status: "loading" | "success" | "error";  // ใส่ได้แค่ 3 ค่านี้
+            status = "loading";
+          </script>
+
+          <h3>Generic — ชนิดแบบยืดหยุ่น</h3>
+          <p>
+            Generic ใช้
+            <code>&lt;T&gt;</code> เพื่อสร้างโค้ดที่ทำงานกับหลายชนิดได้
+            โดยไม่เสียการตรวจสอบชนิด เห็นบ่อยในไลบรารีและ Hooks ของ React
+          </p>
+          <script type="text/plain" data-lang="typescript">
+            function first<T>(arr: T[]): T {
+              return arr[0];
+            }
+            first<number>([1, 2, 3]);   // คืน number
+            first<string>(["a", "b"]);  // คืน string
+          </script>
+        </section>
+
+        <!-- ========== 03 REACT BASICS ========== -->
+        <section id="react">
+          <div class="sec-no">03</div>
+          <h2 class="sec-title">พื้นฐาน React</h2>
+          <p class="sec-sub">
+            แนวคิดหลัก: แบ่งหน้าจอเป็นชิ้นเล็ก ๆ แล้วประกอบกัน เหมือนต่อเลโก้
+          </p>
+          <p class="lead2">
+            React คือไลบรารี JavaScript สำหรับสร้างหน้าจอผู้ใช้ (UI) หัวใจคือ
+            "คอมโพเนนต์ (Component)" — ชิ้นส่วน UI ที่นำกลับมาใช้ซ้ำได้
+            คุณสร้างคอมโพเนนต์เล็ก ๆ แล้วนำมาประกอบเป็นหน้าเว็บทั้งหน้า
+          </p>
+
+          <h3>Component และ JSX</h3>
+          <p>
+            คอมโพเนนต์คือฟังก์ชันที่คืนค่าหน้าตา UI ออกมา
+            หน้าตานั้นเขียนด้วยไวยากรณ์คล้าย HTML ที่เรียกว่า
+            <strong>JSX</strong>
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            function Welcome() {
+              return <h1>สวัสดีชาว React</h1>;
+            }
+          </script>
+          <p>
+            ชื่อคอมโพเนนต์ต้องขึ้นต้นด้วย<strong>ตัวพิมพ์ใหญ่</strong>เสมอ
+            จากนั้นนำไปใช้เหมือนแท็ก HTML ได้เลย เช่น
+            <code>&lt;Welcome /&gt;</code>
+          </p>
+
+          <h3>Props — ส่งข้อมูลเข้าคอมโพเนนต์</h3>
+          <p>
+            Props คือข้อมูลที่คอมโพเนนต์แม่ส่งให้ลูก
+            เปรียบเหมือนพารามิเตอร์ของฟังก์ชัน
+            ทำให้คอมโพเนนต์เดียวแสดงผลต่างกันได้ Props เป็นแบบ
+            <strong>อ่านอย่างเดียว</strong> (แก้ค่าจากในลูกไม่ได้)
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            function Greeting(props) {
+              return <p>สวัสดีคุณ {props.name}</p>;
+            }
+
+            // การใช้งาน
+            <Greeting name="Ann" />
+            <Greeting name="Bob" />
+          </script>
+
+          <h3>State และ useState</h3>
+          <p>
+            State คือข้อมูลภายในคอมโพเนนต์ที่เปลี่ยนแปลงได้ และเมื่อเปลี่ยน
+            React จะวาดหน้าจอใหม่ให้อัตโนมัติ เราสร้าง state ด้วย Hook ชื่อ
+            <code>useState</code>
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            import { useState } from "react";
+
+            function Counter() {
+              const [count, setCount] = useState(0);
+              return (
+                <button onClick={() => setCount(count + 1)}>
+                  กดแล้ว {count} ครั้ง
+                </button>
+              );
+            }
+          </script>
+          <div class="callout warn">
+            <div class="h"><span class="ic">!</span> กฎเหล็กของ state</div>
+            ห้ามแก้ค่า state ตรง ๆ (เช่น <code>count = count + 1</code>)
+            ต้องเรียกผ่านฟังก์ชัน <code>set...</code> เสมอ (เช่น
+            <code>setCount</code>) ไม่อย่างนั้นหน้าจอจะไม่อัปเดต
+          </div>
+
+          <h3>จัดการเหตุการณ์ (Event)</h3>
+          <p>
+            ตอบสนองการกระทำของผู้ใช้ เช่น คลิกหรือพิมพ์ ด้วยตัวจัดการเหตุการณ์
+            (event handler) อย่าง <code>onClick</code>,
+            <code>onChange</code> เขียนเป็น camelCase
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            <button onClick={() => alert("คลิกแล้ว!")}>กดฉันสิ</button>
+            <input onChange={(e) => console.log(e.target.value)} />
+          </script>
+
+          <h3>แสดงผลแบบมีเงื่อนไข</h3>
+          <p>
+            ใช้ ternary (<code>เงื่อนไข ? จริง : เท็จ</code>)
+            เลือกแสดงผลตามสถานการณ์ หรือใช้
+            <code>&amp;&amp;</code> เพื่อแสดงเมื่อเงื่อนไขเป็นจริง
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            {isLoggedIn ? <p>ยินดีต้อนรับ</p> : <p>กรุณาเข้าสู่ระบบ</p>}
+
+            {hasError && <p>เกิดข้อผิดพลาด</p>}
+          </script>
+
+          <h3>แสดงรายการด้วย map และ key</h3>
+          <p>
+            ใช้ <code>map</code> แปลงข้อมูลแต่ละตัวเป็น JSX และต้องใส่ prop ชื่อ
+            <code>key</code> ที่ไม่ซ้ำกันให้แต่ละชิ้น เพื่อให้ React
+            ติดตามการเปลี่ยนแปลงได้ถูกต้อง
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            const fruits = ["แอปเปิล", "กล้วย", "ส้ม"];
+
+            <ul>
+              {fruits.map((fruit, i) => (
+                <li key={i}>{fruit}</li>
+              ))}
+            </ul>
+          </script>
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> เรื่อง key</div>
+            ในงานจริงควรใช้ค่า id ที่ไม่ซ้ำเป็น key (เช่น
+            <code>key={item.id}</code>) ดีกว่าใช้ลำดับ
+            <code>i</code> เพราะถ้ารายการมีการสลับ/ลบ
+            การใช้ลำดับอาจทำให้แสดงผลผิด
+          </div>
+        </section>
+
+        <!-- ========== 04 HOOKS ========== -->
+        <section id="hooks">
+          <div class="sec-no">04</div>
+          <h2 class="sec-title">React Hooks เจาะลึก</h2>
+          <p class="sec-sub">
+            Hooks คือฟังก์ชันพิเศษที่ขึ้นต้นด้วย
+            <code>use</code> ใช้เพิ่มความสามารถให้คอมโพเนนต์
+          </p>
+          <div class="callout key">
+            <div class="h"><span class="ic">★</span> กฎของ Hooks</div>
+            เรียก Hooks ที่<strong>ระดับบนสุดของคอมโพเนนต์เท่านั้น</strong>
+            ห้ามเรียกใน if, ลูป หรือฟังก์ชันซ้อน และเรียกได้เฉพาะใน React
+            component หรือ custom hook
+          </div>
+
+          <h3>useState — จำค่าและอัปเดตหน้าจอ</h3>
+          <p>
+            คืนค่าคู่หนึ่ง: ค่าปัจจุบัน และฟังก์ชันสำหรับเปลี่ยนค่า เมื่ออัปเดต
+            React จะ re-render
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            const [text, setText] = useState("");
+
+            // อัปเดตจากค่าเดิม — ใช้รูปแบบฟังก์ชันเมื่ออ้างอิงค่าก่อนหน้า
+            setCount(prev => prev + 1);
+          </script>
+
+          <h3>useEffect — จัดการ Side Effect</h3>
+          <p>
+            สั่งให้โค้ดทำงานหลังคอมโพเนนต์แสดงผล เช่น ดึงข้อมูล ตั้งเวลา หรือ
+            subscribe ตัวเลขในวงเล็บ <code>[ ]</code> คือ
+            <strong>dependency array</strong>
+            ใช้ควบคุมว่าจะให้ทำงานซ้ำเมื่อค่าใดเปลี่ยน
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            import { useEffect, useState } from "react";
+
+            function Profile({ userId }) {
+              const [user, setUser] = useState(null);
+
+              useEffect(() => {
+                fetch(`/api/users/${userId}`)
+                  .then(res => res.json())
+                  .then(setUser);
+              }, [userId]); // ทำงานใหม่ทุกครั้งที่ userId เปลี่ยน
+
+              return <p>{user ? user.name : "กำลังโหลด..."}</p>;
+            }
+          </script>
+          <ul>
+            <li><code>[]</code> ว่าง = ทำงานครั้งเดียวตอน mount</li>
+            <li><code>[a, b]</code> = ทำงานใหม่เมื่อ a หรือ b เปลี่ยน</li>
+            <li>
+              ไม่ใส่อาเรย์เลย = ทำงานทุกครั้งที่ re-render
+              (มักไม่ใช่สิ่งที่ต้องการ)
+            </li>
+          </ul>
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> Cleanup</div>
+            ถ้า effect สร้างสิ่งที่ต้องเก็บกวาด (เช่น ตั้ง timer หรือ event
+            listener) ให้ <code>return</code> ฟังก์ชันคืนค่ากลับไป React
+            จะเรียกมันตอนเก็บกวาด เพื่อกัน memory leak
+          </div>
+          <script type="text/plain" data-lang="jsx">
+            useEffect(() => {
+              const id = setInterval(() => console.log("tick"), 1000);
+              return () => clearInterval(id);  // เก็บกวาดเมื่อ unmount
+            }, []);
+          </script>
+
+          <h3>useRef — เก็บค่าโดยไม่ re-render</h3>
+          <p>
+            ใช้เก็บค่าที่อยากให้คงอยู่ข้าม render โดยไม่ทำให้หน้าจอวาดใหม่
+            หรือใช้ชี้ไปยัง element จริงใน DOM
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            const inputRef = useRef(null);
+
+            function focusInput() {
+              inputRef.current.focus();   // สั่งโฟกัสช่องกรอกโดยตรง
+            }
+
+            <input ref={inputRef} />
+          </script>
+
+          <h3>useContext — แชร์ข้อมูลโดยไม่ต้องส่ง props ลึก ๆ</h3>
+          <p>
+            แก้ปัญหา "prop drilling" (การส่ง props ผ่านหลายชั้น)
+            ด้วยการสร้างที่เก็บข้อมูลกลางให้คอมโพเนนต์ลูกหลานเข้าถึงได้
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            const ThemeContext = createContext("light");
+
+            function App() {
+              return (
+                <ThemeContext.Provider value="dark">
+                  <Toolbar />
+                </ThemeContext.Provider>
+              );
+            }
+
+            function Toolbar() {
+              const theme = useContext(ThemeContext); // อ่านค่าได้เลย
+              return <div>ธีมปัจจุบัน: {theme}</div>;
+            }
+          </script>
+
+          <h3>useReducer — จัดการ state ที่ซับซ้อน</h3>
+          <p>
+            ทางเลือกของ useState เมื่อ state
+            มีหลายส่วนหรือมีตรรกะการอัปเดตซับซ้อน รวมตรรกะไว้ในฟังก์ชัน reducer
+            เดียว
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            function reducer(state, action) {
+              switch (action.type) {
+                case "increment": return { count: state.count + 1 };
+                case "reset":     return { count: 0 };
+                default:          return state;
+              }
+            }
+
+            const [state, dispatch] = useReducer(reducer, { count: 0 });
+            dispatch({ type: "increment" });
+          </script>
+
+          <h3>useMemo และ useCallback — ปรับประสิทธิภาพ</h3>
+          <p>
+            <code>useMemo</code> จำ "ผลลัพธ์ที่คำนวณแล้ว" ส่วน
+            <code>useCallback</code> จำ "ฟังก์ชัน" ไว้ใช้ซ้ำ
+            ทั้งคู่ช่วยเลี่ยงการคำนวณ/สร้างใหม่โดยไม่จำเป็น
+            ใช้เมื่อมีปัญหาประสิทธิภาพจริง ๆ เท่านั้น อย่าใส่พร่ำเพรื่อ
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            // คำนวณใหม่เฉพาะเมื่อ items เปลี่ยน
+            const total = useMemo(() => items.reduce((s, i) => s + i.price, 0), [items]);
+
+            // สร้างฟังก์ชันเดิมซ้ำเฉพาะเมื่อ id เปลี่ยน
+            const handleClick = useCallback(() => save(id), [id]);
+          </script>
+
+          <h3>Custom Hook — รวมตรรกะที่ใช้ซ้ำ</h3>
+          <p>
+            คุณสร้าง Hook ของตัวเองได้ โดยตั้งชื่อขึ้นต้นด้วย
+            <code>use</code> เพื่อนำตรรกะที่ใช้ซ้ำมารวมไว้ที่เดียว
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            function useWindowWidth() {
+              const [width, setWidth] = useState(window.innerWidth);
+              useEffect(() => {
+                const onResize = () => setWidth(window.innerWidth);
+                window.addEventListener("resize", onResize);
+                return () => window.removeEventListener("resize", onResize);
+              }, []);
+              return width;
+            }
+
+            // ใช้งาน
+            const width = useWindowWidth();
+          </script>
+        </section>
+
+        <!-- ========== 05 REACT + TS ========== -->
+        <section id="react-ts">
+          <div class="sec-no">05</div>
+          <h2 class="sec-title">React + TypeScript</h2>
+          <p class="sec-sub">
+            รวมสองอย่างเข้าด้วยกัน ไฟล์คอมโพเนนต์จะใช้นามสกุล <code>.tsx</code>
+          </p>
+
+          <h3>ระบุชนิดให้ Props</h3>
+          <p>
+            อธิบายหน้าตา props ด้วย <code>interface</code> หรือ
+            <code>type</code> แล้วนำไปกำกับพารามิเตอร์ของคอมโพเนนต์
+          </p>
+          <script type="text/plain" data-lang="tsx">
+            interface GreetingProps {
+              name: string;
+              age?: number;         // ไม่บังคับ
+              onClose: () => void;  // ฟังก์ชันที่ไม่คืนค่า
+            }
+
+            function Greeting({ name, age, onClose }: GreetingProps) {
+              return <p>สวัสดีคุณ {name}</p>;
+            }
+          </script>
+
+          <h3>ระบุชนิดให้ useState</h3>
+          <p>
+            ส่วนใหญ่ TypeScript เดาให้เองจากค่าเริ่มต้น
+            แต่บางครั้งระบุเองในวงเล็บมุม <code>&lt; &gt;</code> เพื่อความชัดเจน
+          </p>
+          <script type="text/plain" data-lang="tsx">
+            const [count, setCount] = useState<number>(0);
+            const [user, setUser] = useState<User | null>(null);  // เริ่มจาก null
+            const [items, setItems] = useState<string[]>([]);
+          </script>
+
+          <h3>ระบุชนิดให้ Event</h3>
+          <p>
+            เมื่อรับเหตุการณ์ เช่น การพิมพ์ในช่องกรอก ระบุชนิดของ event เพื่อให้
+            TypeScript รู้จักพร็อพเพอร์ตี้ที่ใช้ได้
+          </p>
+          <script type="text/plain" data-lang="tsx">
+            function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+              console.log(e.target.value);
+            }
+
+            function handleSubmit(e: React.FormEvent) {
+              e.preventDefault();
+            }
+
+            <input onChange={handleChange} />
+          </script>
+
+          <h3>children และ ReactNode</h3>
+          <p>
+            เมื่อคอมโพเนนต์ต้องรับเนื้อหาที่อยู่ระหว่างแท็ก ใช้ชนิด
+            <code>React.ReactNode</code>
+          </p>
+          <script type="text/plain" data-lang="tsx">
+            interface CardProps {
+              title: string;
+              children: React.ReactNode;
+            }
+
+            function Card({ title, children }: CardProps) {
+              return (
+                <div className="card">
+                  <h3>{title}</h3>
+                  {children}
+                </div>
+              );
+            }
+          </script>
+        </section>
+
+        <!-- ========== 06 CSS ========== -->
+        <section id="css">
+          <div class="sec-no">06</div>
+          <h2 class="sec-title">CSS สำหรับ React</h2>
+          <p class="sec-sub">ทำให้หน้าเว็บสวยและจัดวางองค์ประกอบได้ดั่งใจ</p>
+
+          <h3>พื้นฐาน CSS ที่ต้องรู้</h3>
+          <ul>
+            <li>
+              <strong>Selector</strong> — ตัวเลือกว่าจะจัดแต่ง element ไหน (เช่น
+              <code>.btn</code>, <code>#main</code>)
+            </li>
+            <li>
+              <strong>Property &amp; Value</strong> — คุณสมบัติและค่า เช่น
+              <code>color: red;</code>
+            </li>
+            <li>
+              <strong>Box Model</strong> — ทุก element มี เนื้อหา, padding
+              (ระยะในขอบ), border (เส้นขอบ), margin (ระยะนอก)
+            </li>
+          </ul>
+          <script type="text/plain" data-lang="css">
+            .button {
+              background: #e0623b;
+              color: white;
+              padding: 10px 18px;     /* บน-ล่าง 10px, ซ้าย-ขวา 18px */
+              border-radius: 8px;     /* มุมโค้ง */
+              border: none;
+            }
+            .button:hover { background: #c2502d; }  /* ตอนเอาเมาส์ชี้ */
+          </script>
+
+          <h3>Flexbox — จัดเรียงในแนวเดียว</h3>
+          <p>
+            เครื่องมือจัดวางที่ใช้บ่อยที่สุด เหมาะกับการเรียงของในแถวหรือคอลัมน์
+            และจัดกึ่งกลาง
+          </p>
+          <script type="text/plain" data-lang="css">
+            .row {
+              display: flex;
+              justify-content: space-between; /* จัดแนวนอน */
+              align-items: center;            /* จัดแนวตั้งให้กึ่งกลาง */
+              gap: 12px;                      /* ระยะห่างระหว่างชิ้น */
+            }
+          </script>
+
+          <h3>Grid — จัดวางเป็นตาราง</h3>
+          <script type="text/plain" data-lang="css">
+            .gallery {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr); /* 3 คอลัมน์เท่ากัน */
+              gap: 16px;
+            }
+          </script>
+
+          <h3>การใส่ CSS ใน React</h3>
+          <p>
+            ใน JSX เราใช้ <code>className</code> แทน <code>class</code> (เพราะ
+            class เป็นคำสงวนของ JavaScript) มีหลายวิธีจัดการสไตล์:
+          </p>
+          <ol>
+            <li><strong>ไฟล์ CSS ปกติ</strong> — import เข้ามาในคอมโพเนนต์</li>
+            <li>
+              <strong>CSS Modules</strong> — ไฟล์
+              <code>.module.css</code> ที่ชื่อคลาสไม่ชนกัน
+            </li>
+            <li>
+              <strong>Tailwind CSS</strong> — เขียนสไตล์เป็นคลาสสำเร็จรูปใน JSX
+              โดยตรง นิยมมากในปัจจุบัน
+            </li>
+            <li>
+              <strong>inline style</strong> — ส่งเป็นอ็อบเจกต์
+              เหมาะกับค่าที่เปลี่ยนตาม state
+            </li>
+          </ol>
+          <script type="text/plain" data-lang="jsx">
+            import "./Button.css";
+
+            function Button() {
+              return (
+                <button
+                  className="button"
+                  style={{ marginTop: 12, opacity: 0.9 }}  // inline style เป็นอ็อบเจกต์
+                >
+                  ตกลง
+                </button>
+              );
+            }
+          </script>
+        </section>
+
+        <!-- ========== 07 GIT ========== -->
+        <section id="git">
+          <div class="sec-no">07</div>
+          <h2 class="sec-title">Git พื้นฐาน</h2>
+          <p class="sec-sub">
+            ระบบติดตามการเปลี่ยนแปลงของโค้ด ทักษะที่ทุกบริษัทต้องการ
+          </p>
+          <p class="lead2">
+            Git ช่วยบันทึกประวัติทุกการเปลี่ยนแปลง ย้อนกลับได้
+            และทำงานเป็นทีมโดยไม่ทับโค้ดกัน ส่วน GitHub คือบริการเก็บโค้ด Git
+            ออนไลน์
+          </p>
+
+          <h3>คำสั่งที่ใช้บ่อยที่สุด</h3>
+          <script type="text/plain" data-lang="bash">
+            git init                 # เริ่มติดตามโปรเจกต์นี้ด้วย Git
+            git status               # ดูว่าไฟล์ไหนเปลี่ยนบ้าง
+            git add .                # เตรียมไฟล์ทั้งหมดเพื่อบันทึก
+            git commit -m "ข้อความ"   # บันทึกการเปลี่ยนแปลง (snapshot)
+            git log                  # ดูประวัติการ commit
+
+            git branch feature-login # สร้าง branch ใหม่
+            git checkout feature-login   # ย้ายไปทำงานบน branch นั้น
+            git merge feature-login  # รวม branch กลับเข้าหลัก
+
+            git clone <url>          # คัดลอกโปรเจกต์จาก GitHub มาเครื่อง
+            git pull                 # ดึงการเปลี่ยนแปลงล่าสุดจากออนไลน์
+            git push                 # ส่งการเปลี่ยนแปลงของเราขึ้นออนไลน์
+          </script>
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> เวิร์กโฟลว์ทั่วไป</div>
+            แก้โค้ด → <code>git add .</code> →
+            <code>git commit -m "..."</code> →
+            <code>git push</code> ทำซ้ำเป็นรอบ ๆ เขียน commit message
+            ให้สื่อความหมายว่าทำอะไร
+          </div>
+          <h4>ไฟล์ .gitignore</h4>
+          <p>
+            บอก Git ว่าไฟล์/โฟลเดอร์ไหนไม่ต้องติดตาม โปรเจกต์ React มักใส่
+            <code>node_modules</code> และ <code>dist</code> ไว้ในนี้
+            เพราะไม่จำเป็นต้องเก็บขึ้น GitHub
+          </p>
+        </section>
+
+        <!-- ========== 08 ADVANCED ========== -->
+        <section id="advanced">
+          <div class="sec-no">08</div>
+          <h2 class="sec-title">React ขั้นสูง</h2>
+          <p class="sec-sub">
+            แนวคิดที่ทำให้คุณทำโปรเจกต์จริงและทำงานเป็นทีมได้
+          </p>
+
+          <h3>Lifting State Up — ยก state ขึ้นไปข้างบน</h3>
+          <p>
+            เมื่อคอมโพเนนต์ลูกหลายตัวต้องใช้ข้อมูลร่วมกัน ให้ย้าย state
+            ไปไว้ที่คอมโพเนนต์แม่ที่อยู่เหนือทุกตัว แล้วส่งลงไปผ่าน props
+          </p>
+
+          <h3>Controlled vs Uncontrolled Components</h3>
+          <p>
+            <strong>Controlled</strong> = ค่าของช่องกรอกถูกควบคุมด้วย state ของ
+            React (นิยมที่สุด) <strong>Uncontrolled</strong> = ปล่อยให้ DOM
+            จัดการเอง แล้วอ่านค่าผ่าน ref
+          </p>
+          <script type="text/plain" data-lang="jsx">
+            // Controlled — React คุมค่าผ่าน state
+            const [name, setName] = useState("");
+            <input value={name} onChange={e => setName(e.target.value)} />
+          </script>
+
+          <h3>การดึงข้อมูล (Data Fetching)</h3>
+          <p>
+            รูปแบบมาตรฐาน: เก็บ 3 state — ข้อมูล, สถานะกำลังโหลด, และข้อผิดพลาด
+          </p>
+          <script type="text/plain" data-lang="tsx">
+            function Users() {
+              const [data, setData] = useState<User[]>([]);
+              const [loading, setLoading] = useState(true);
+              const [error, setError] = useState<string | null>(null);
+
+              useEffect(() => {
+                fetch("/api/users")
+                  .then(res => res.json())
+                  .then(setData)
+                  .catch(() => setError("โหลดข้อมูลไม่สำเร็จ"))
+                  .finally(() => setLoading(false));
+              }, []);
+
+              if (loading) return <p>กำลังโหลด...</p>;
+              if (error)   return <p>{error}</p>;
+              return <ul>{data.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
+            }
+          </script>
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> ในงานจริง</div>
+            ทีมส่วนใหญ่ใช้ไลบรารีอย่าง
+            <strong>TanStack Query (React Query)</strong> หรือ
+            <strong>SWR</strong> ช่วยจัดการการดึงข้อมูล แคช
+            และสถานะโหลด/ผิดพลาดให้ ลดโค้ดซ้ำซ้อนได้มาก
+          </div>
+
+          <h3>การแบ่งหน้าด้วย Router</h3>
+          <p>
+            เว็บ React ส่วนใหญ่เป็น Single Page Application (SPA) ใช้
+            <strong>React Router</strong> สลับหน้าโดยไม่รีโหลดทั้งหน้า
+            ทำให้เร็วและลื่น
+          </p>
+
+          <h3>การจัด State ระดับแอป (State Management)</h3>
+          <p>
+            เมื่อแอปใหญ่ขึ้น การส่ง props ไปมาเริ่มยุ่ง
+            เครื่องมือยอดนิยมที่ช่วยจัด state ส่วนกลาง ได้แก่
+            <strong>Context API</strong> (มากับ React),
+            <strong>Zustand</strong> (เรียบง่าย นิยมมาก), และ
+            <strong>Redux Toolkit</strong> (สำหรับแอปขนาดใหญ่)
+          </p>
+
+          <h3>ประสิทธิภาพและการ re-render</h3>
+          <ul>
+            <li>คอมโพเนนต์จะ re-render เมื่อ state หรือ props เปลี่ยน</li>
+            <li>
+              ใช้ <code>React.memo</code> ห่อคอมโพเนนต์เพื่อข้ามการ render เมื่อ
+              props ไม่เปลี่ยน
+            </li>
+            <li>
+              ใช้ <code>useMemo</code> /
+              <code>useCallback</code> เมื่อมีการคำนวณหนักหรือส่งฟังก์ชันเป็น
+              prop ลงไปยังคอมโพเนนต์ที่ memo ไว้
+            </li>
+            <li>อย่าปรับแต่งก่อนเวลา — วัดปัญหาจริงก่อนค่อยแก้</li>
+          </ul>
+        </section>
+
+        <!-- ========== 09 SETUP ========== -->
+        <section id="setup">
+          <div class="sec-no">09</div>
+          <h2 class="sec-title">ตั้งค่าโปรเจกต์จริง</h2>
+          <p class="sec-sub">เริ่มเขียนโค้ดบนเครื่องของคุณภายในไม่กี่นาที</p>
+
+          <h3>สิ่งที่ต้องติดตั้ง</h3>
+          <ul>
+            <li>
+              <strong>Node.js</strong> — ทำให้รัน JavaScript นอกเบราว์เซอร์ได้
+              ติดตั้งแล้วได้ <code>npm</code> มาด้วย
+            </li>
+            <li>
+              <strong>VS Code</strong> — โปรแกรมแก้ไขโค้ดยอดนิยม ฟรี
+              ส่วนเสริมแนะนำ: ESLint, Prettier
+            </li>
+          </ul>
+
+          <h3>สร้างโปรเจกต์ใหม่ด้วย Vite</h3>
+          <p>
+            Vite เป็นเครื่องมือสร้างและรันโปรเจกต์ที่เร็วและนิยมที่สุดในปัจจุบัน
+            เปิดเทอร์มินัลแล้วพิมพ์:
+          </p>
+          <script type="text/plain" data-lang="bash">
+            npm create vite@latest my-app -- --template react-ts
+            cd my-app
+            npm install
+            npm run dev
+          </script>
+          <p>
+            คำสั่ง <code>npm run dev</code> จะเปิด dev server
+            แล้วให้ลิงก์ไปเปิดในเบราว์เซอร์ เมื่อแก้โค้ด หน้าจอจะอัปเดตทันที
+            (Hot Reload) โดยไม่ต้องรีเฟรชเอง
+          </p>
+
+          <h3>โครงสร้างไฟล์สำคัญ</h3>
+          <ul>
+            <li>
+              <code>package.json</code> — รายชื่อไลบรารีและคำสั่งของโปรเจกต์
+            </li>
+            <li>
+              <code>node_modules/</code> — ที่เก็บไลบรารีที่ติดตั้ง
+              (ไม่ต้องแก้เอง)
+            </li>
+            <li>
+              <code>src/</code> — โค้ดของเรา ไฟล์เริ่มต้นคือ
+              <code>App.tsx</code> และ <code>main.tsx</code>
+            </li>
+            <li>
+              <code>index.html</code> — หน้า HTML หลักที่ React ฝังตัวลงไป
+            </li>
+            <li><code>tsconfig.json</code> — การตั้งค่าของ TypeScript</li>
+          </ul>
+          <div class="callout key">
+            <div class="h"><span class="ic">★</span> โปรเจกต์แรกที่ควรลอง</div>
+            สร้างโปรเจกต์ตามด้านบน แล้วลองทำ
+            <strong>Counter</strong> (ปุ่มนับเลข) →
+            <strong>Todo List</strong> (เพิ่ม/ลบรายการ) →
+            <strong>ดึงข้อมูลจาก API</strong> มาแสดง
+            สามอย่างนี้ครอบคลุมพื้นฐานเกือบทั้งหมดที่ใช้สัมภาษณ์งาน
+          </div>
+        </section>
+
+        <!-- ========== 10 GLOSSARY ========== -->
+        <section id="glossary">
+          <div class="sec-no">10</div>
+          <h2 class="sec-title">คำศัพท์ทั้งหมด</h2>
+          <p class="sec-sub">
+            รวมคำที่เจอบ่อยที่สุด จัดหมวดหมู่ ค้นหาได้ทันที —
+            ใช้เป็นพจนานุกรมเปิดทบทวนได้ตลอด
+          </p>
+
+          <div class="gtools">
+            <div class="gsearch">
+              <span class="ico">🔎</span>
+              <input
+                id="gInput"
+                type="text"
+                placeholder="พิมพ์คำที่อยากหา เช่น props, hook, flexbox…"
+              />
+              <span class="gcount" id="gCount"></span>
+            </div>
+            <div class="chips" id="chips">
+              <button class="chip active" data-cat="all">ทั้งหมด</button>
+              <button class="chip" data-cat="web">เว็บพื้นฐาน</button>
+              <button class="chip" data-cat="js">JavaScript</button>
+              <button class="chip" data-cat="ts">TypeScript</button>
+              <button class="chip" data-cat="react">React</button>
+              <button class="chip" data-cat="reactts">React+TS</button>
+              <button class="chip" data-cat="css">CSS</button>
+              <button class="chip" data-cat="git">Git</button>
+              <button class="chip" data-cat="tool">เครื่องมือ</button>
+            </div>
+          </div>
+
+          <div id="glossary-list"></div>
+          <div class="gempty" id="gEmpty" style="display: none">
+            ไม่พบคำศัพท์ที่ตรงกับการค้นหา ลองพิมพ์คำอื่นดูนะครับ
+          </div>
+        </section>
+
+        <!-- ========== 11 INTERVIEW ========== -->
+        <section id="interview">
+          <div class="sec-no">11</div>
+          <h2 class="sec-title">เตรียมสัมภาษณ์งาน</h2>
+          <p class="sec-sub">
+            คำถามที่เจอบ่อยที่สุดสำหรับตำแหน่ง React Developer พร้อมแนวคำตอบสั้น
+            กระชับ ตอบได้จริง
+          </p>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> props กับ state ต่างกันอย่างไร?<span
+                class="arr"
+                >▸</span
+              >
+            </summary>
+            <div class="ans">
+              <p>
+                props คือข้อมูลที่ส่งจากคอมโพเนนต์แม่มาให้ลูก
+                เป็นแบบอ่านอย่างเดียว แก้ไม่ได้ ส่วน state
+                คือข้อมูลภายในคอมโพเนนต์เองที่เปลี่ยนได้
+                และเมื่อเปลี่ยนจะทำให้คอมโพเนนต์ re-render พูดง่าย ๆ props
+                มาจากข้างนอก state เป็นของตัวเอง
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> Virtual DOM คืออะไร
+              และทำไมถึงเร็ว?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                Virtual DOM คือสำเนาของ DOM จริงที่เก็บไว้ในหน่วยความจำ เมื่อ
+                state เปลี่ยน React สร้าง Virtual DOM
+                ใหม่แล้วเปรียบเทียบกับของเดิม (เรียกว่า diffing)
+                เพื่อหาว่าเปลี่ยนตรงไหนบ้าง แล้วอัปเดต DOM จริงเฉพาะส่วนนั้น
+                ซึ่งเร็วกว่าการวาดใหม่ทั้งหน้า
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> ทำไมต้องใส่ key ในการ render
+              รายการ?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                key ช่วยให้ React ระบุได้ว่าแต่ละชิ้นในรายการคือตัวไหน
+                เมื่อข้อมูลเปลี่ยน (เพิ่ม ลบ สลับ) React จะรู้ว่าควรอัปเดต ย้าย
+                หรือลบชิ้นไหน ถ้าไม่มี key หรือใช้ลำดับเป็น key
+                กับรายการที่เปลี่ยนได้ อาจทำให้แสดงผลผิดและเสียประสิทธิภาพ
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> useEffect ทำงานอย่างไร และ dependency
+              array สำคัญอย่างไร?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                useEffect รันโค้ดหลังคอมโพเนนต์ render เสร็จ ใช้กับ side effect
+                เช่น ดึงข้อมูล ตั้ง timer dependency array บอกว่าจะให้ effect
+                ทำงานซ้ำเมื่อค่าใดเปลี่ยน — อาเรย์ว่างคือทำครั้งเดียว
+                ใส่ค่าก็ทำใหม่เมื่อค่านั้นเปลี่ยน และควร return ฟังก์ชัน cleanup
+                เพื่อเก็บกวาด
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> Controlled กับ Uncontrolled component
+              ต่างกันอย่างไร?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                Controlled component ให้ React คุมค่าของ input ผ่าน state (มี
+                value และ onChange) ส่วน Uncontrolled ปล่อยให้ DOM เก็บค่าเอง
+                แล้วอ่านผ่าน ref ในงานจริงนิยม controlled
+                เพราะควบคุมและตรวจสอบค่าได้ง่ายกว่า
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> useMemo กับ useCallback
+              ใช้ตอนไหน?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                ใช้เพื่อลดงานที่ไม่จำเป็นเวลา re-render useMemo
+                จำผลลัพธ์การคำนวณที่หนัก ส่วน useCallback จำตัวฟังก์ชันไว้
+                มักใช้คู่กับ React.memo เมื่อส่งฟังก์ชันเป็น prop ลงไป
+                ข้อควรระวังคืออย่าใช้พร่ำเพรื่อ
+                ควรใช้เมื่อมีปัญหาประสิทธิภาพจริง
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> == กับ === ต่างกันอย่างไร?<span
+                class="arr"
+                >▸</span
+              >
+            </summary>
+            <div class="ans">
+              <p>
+                <code>==</code> เปรียบเทียบค่าโดยแปลงชนิดให้ก่อน (เช่น
+                <code>0 == "0"</code> เป็น true) ส่วน
+                <code>===</code> เปรียบเทียบทั้งค่าและชนิดโดยไม่แปลง
+                ในทางปฏิบัติควรใช้ <code>===</code> เสมอเพื่อเลี่ยงพฤติกรรมชวนงง
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> interface กับ type ใน TypeScript
+              ต่างกันอย่างไร?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                ทั้งคู่ใช้บรรยายโครงสร้างข้อมูลและแทนกันได้เกือบทั้งหมด
+                ต่างกันตรงที่ interface ขยายเพิ่มภายหลังได้ (declaration
+                merging) และเหมาะกับการบรรยายอ็อบเจกต์ ส่วน type ยืดหยุ่นกว่า ทำ
+                union หรือ type ที่ซับซ้อนได้ดี ในทางปฏิบัติเลือกอันใดก็ได้
+                ขอให้ทีมใช้แนวเดียวกัน
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> อธิบาย closure แบบเข้าใจง่าย<span
+                class="arr"
+                >▸</span
+              >
+            </summary>
+            <div class="ans">
+              <p>
+                closure
+                คือการที่ฟังก์ชันยังจดจำและเข้าถึงตัวแปรจากขอบเขตที่มันถูกสร้างขึ้นได้
+                แม้ฟังก์ชันนั้นจะถูกเรียกใช้ภายนอกขอบเขตเดิมแล้ว
+                เป็นพื้นฐานเบื้องหลังการทำงานของ Hooks หลายตัวใน React
+              </p>
+            </div>
+          </details>
+
+          <details class="qa">
+            <summary>
+              <span class="qmark">Q</span> ทำไม React state ถึงต้องเป็น
+              immutable (ห้ามแก้ตรง ๆ)?<span class="arr">▸</span>
+            </summary>
+            <div class="ans">
+              <p>
+                React ตรวจว่ามีการเปลี่ยนแปลงหรือไม่โดยเทียบ "การอ้างอิง
+                (reference)" ของค่าใหม่กับค่าเก่า ถ้าเราแก้อ็อบเจกต์เดิมตรง ๆ
+                การอ้างอิงไม่เปลี่ยน React จึงไม่รู้ว่าต้อง re-render
+                เราจึงต้องสร้างค่าใหม่ (เช่นด้วย spread) แล้วส่งผ่านฟังก์ชัน set
+                เสมอ
+              </p>
+            </div>
+          </details>
+
+          <div class="callout tip">
+            <div class="h"><span class="ic">✓</span> เคล็ดลับห้องสัมภาษณ์</div>
+            ตอบให้กระชับก่อน แล้วค่อยยกตัวอย่างประกอบ ถ้าไม่แน่ใจ
+            ให้บอกแนวคิดที่รู้และวิธีที่จะหาคำตอบ
+            ความซื่อสัตย์และวิธีคิดสำคัญกว่าการท่องจำเป๊ะ ๆ
+          </div>
+        </section>
+
+        <!-- ========== 12 NEXT ========== -->
+        <section id="next">
+          <div class="sec-no">12</div>
+          <h2 class="sec-title">ก้าวต่อไป</h2>
+          <p class="sec-sub">ทำตามนี้เพื่อเปลี่ยนความเข้าใจให้เป็นทักษะจริง</p>
+          <ol>
+            <li>ติดตั้ง Node.js และ VS Code</li>
+            <li>
+              สร้างโปรเจกต์ด้วย Vite (บทที่ 09) แล้วลองแก้ <code>App.tsx</code>
+            </li>
+            <li>ทำ Counter → Todo List → ดึงข้อมูลจาก API ตามลำดับ</li>
+            <li>เอาโค้ดขึ้น GitHub ด้วย Git เพื่อสะสมเป็นผลงาน (portfolio)</li>
+            <li>ทบทวนคำศัพท์และคำถามสัมภาษณ์ในหน้านี้เป็นระยะ</li>
+          </ol>
+          <h3>แหล่งเรียนรู้ต้นฉบับที่น่าเชื่อถือ</h3>
+          <ul>
+            <li>
+              เอกสาร React อย่างเป็นทางการ —
+              <a
+                class="link"
+                href="https://react.dev"
+                target="_blank"
+                rel="noopener"
+                >react.dev</a
+              >
+            </li>
+            <li>
+              เอกสาร TypeScript —
+              <a
+                class="link"
+                href="https://www.typescriptlang.org"
+                target="_blank"
+                rel="noopener"
+                >typescriptlang.org</a
+              >
+            </li>
+            <li>
+              เอกสาร Vite —
+              <a
+                class="link"
+                href="https://vitejs.dev"
+                target="_blank"
+                rel="noopener"
+                >vitejs.dev</a
+              >
+            </li>
+            <li>
+              คู่มือ Git —
+              <a
+                class="link"
+                href="https://git-scm.com/doc"
+                target="_blank"
+                rel="noopener"
+                >git-scm.com/doc</a
+              >
+            </li>
+          </ul>
+          <div class="callout key">
+            <div class="h"><span class="ic">★</span> สุดท้ายนี้</div>
+            เริ่มจากชิ้นเล็ก ๆ แล้วต่อยอดไปเรื่อย ๆ
+            ทุกคนที่เก่งวันนี้ล้วนเคยงงกับ useEffect มาก่อน ขอแค่ลงมือทำสม่ำเสมอ
+            เดี๋ยวก็คล่องเองครับ
+          </div>
+
+          <div class="footer">
+            <p>
+              <b>คู่มือ React + TypeScript ฉบับภาษาไทย</b> —
+              จัดทำเพื่อการเรียนรู้ เปิดไฟล์นี้ใน VS Code หรือเบราว์เซอร์ได้ตลอด
+              และแก้ไขต่อยอดเองได้
+            </p>
+            <p>
+              เนื้อหาในคู่มือเป็นแนวคิดที่ค่อนข้างคงที่
+              แต่เครื่องมือและเวอร์ชันอาจอัปเดต
+              ควรอ้างอิงเอกสารต้นฉบับควบคู่กันไป
+            </p>
+          </div>
+        </section>
+      </div>
+      <!-- /.wrap -->
+    </div>
+    <!-- /.main -->
+
+    <div class="fctl">
+      <button class="fbtn" id="themeBtn" title="สลับโหมดมืด/สว่าง">🌙</button>
+      <button class="fbtn" id="topBtn" title="กลับขึ้นบนสุด">↑</button>
+    </div>
+
+    <script>
+      /* ===== glossary data ===== */
+      const GLOSSARY = {
+        web: [
+          "เว็บพื้นฐาน",
+          [
+            [
+              "HTML",
+              "ภาษากำหนดโครงสร้างเนื้อหาของหน้าเว็บ เช่น หัวข้อ ย่อหน้า รูปภาพ",
+            ],
+            [
+              "CSS",
+              "ภาษาตกแต่งหน้าเว็บ เช่น สี ขนาดตัวอักษร ระยะห่าง การจัดวาง",
+            ],
+            [
+              "DOM",
+              "โครงสร้างต้นไม้ของหน้าเว็บที่เบราว์เซอร์สร้างจาก HTML โค้ดเข้าไปแก้ได้",
+            ],
+            [
+              "element",
+              "ชิ้นส่วนหนึ่งบนหน้าเว็บ เช่น ปุ่ม รูปภาพ กล่องข้อความ",
+            ],
+            [
+              "attribute",
+              "คุณสมบัติเพิ่มเติมของ element เช่น ลิงก์ปลายทาง ข้อความแสดงแทน",
+            ],
+            [
+              "frontend",
+              "ส่วนหน้าบ้านที่ผู้ใช้เห็นและโต้ตอบ React อยู่ในกลุ่มนี้",
+            ],
+            [
+              "backend",
+              "ส่วนหลังบ้านบนเซิร์ฟเวอร์ เช่น ฐานข้อมูลและตรรกะธุรกิจ",
+            ],
+            ["client", "ฝั่งผู้ใช้ มักหมายถึงเบราว์เซอร์ที่รันโค้ดของเรา"],
+            ["server", "เครื่องที่ให้บริการข้อมูลหรือไฟล์ตามที่ client ร้องขอ"],
+            [
+              "API",
+              "ช่องทางให้โปรแกรมคุยกัน เช่น ให้ frontend ขอข้อมูลจาก backend",
+            ],
+            ["HTTP", "โปรโตคอลมาตรฐานในการรับ-ส่งข้อมูลบนเว็บ"],
+            ["request", "คำร้องขอที่ฝั่ง client ส่งไปยัง server"],
+            ["response", "ข้อมูลที่ server ตอบกลับมาหลังได้รับ request"],
+            [
+              "JSON",
+              "รูปแบบข้อความสำหรับเก็บและส่งข้อมูล นิยมใช้ระหว่าง frontend กับ backend",
+            ],
+            ["URL", "ที่อยู่ของหน้าเว็บหรือทรัพยากรบนอินเทอร์เน็ต"],
+            ["render", "การวาด/แสดงผลหน้าจอออกมาให้ผู้ใช้เห็น"],
+            [
+              "responsive",
+              "การออกแบบให้หน้าเว็บแสดงผลได้ดีทั้งบนมือถือและคอมพิวเตอร์",
+            ],
+          ],
+        ],
+        js: [
+          "JavaScript",
+          [
+            ["variable", "ตัวแปร กล่องเก็บข้อมูลที่ตั้งชื่อได้"],
+            ["const", "ประกาศตัวแปรที่จะไม่ถูกกำหนดค่าใหม่ทั้งก้อน"],
+            ["let", "ประกาศตัวแปรที่เปลี่ยนค่าได้ภายหลัง"],
+            ["string", 'ข้อมูลชนิดข้อความ เช่น "hello"'],
+            ["number", "ข้อมูลชนิดตัวเลข ทั้งจำนวนเต็มและทศนิยม"],
+            ["boolean", "ข้อมูลที่มีแค่ true (จริง) หรือ false (เท็จ)"],
+            ["null", "ค่าที่ตั้งใจให้ว่าง ไม่มีข้อมูล"],
+            ["undefined", "ค่าที่ยังไม่ได้กำหนด"],
+            ["array", "ลิสต์ของข้อมูลเรียงต่อกัน เข้าถึงด้วยลำดับ (index)"],
+            ["object", "กลุ่มข้อมูลที่เก็บเป็นคู่ key:value"],
+            [
+              "function",
+              "ชุดคำสั่งที่ทำงานเมื่อถูกเรียก รับค่าเข้าและคืนค่าออกได้",
+            ],
+            [
+              "arrow function",
+              "รูปแบบเขียนฟังก์ชันแบบสั้นด้วย => นิยมมากใน React",
+            ],
+            ["parameter", "ตัวรับค่าที่ระบุไว้ตอนสร้างฟังก์ชัน"],
+            ["argument", "ค่าจริงที่ส่งเข้าไปตอนเรียกฟังก์ชัน"],
+            ["return", "คำสั่งส่งค่าผลลัพธ์ออกจากฟังก์ชัน"],
+            ["scope", "ขอบเขตที่ตัวแปรนั้นมองเห็นและใช้งานได้"],
+            ["closure", "ฟังก์ชันที่จดจำตัวแปรจากขอบเขตที่มันถูกสร้างขึ้นได้"],
+            ["callback", "ฟังก์ชันที่ถูกส่งให้ฟังก์ชันอื่นเรียกใช้ภายหลัง"],
+            ["promise", "ตัวแทนของผลลัพธ์ที่จะมาในอนาคต ใช้กับงานที่ใช้เวลา"],
+            [
+              "async/await",
+              "ไวยากรณ์ที่ทำให้เขียนโค้ดแบบรอผลอ่านง่ายเหมือนโค้ดปกติ",
+            ],
+            ["module", "ไฟล์โค้ดที่แยกเป็นส่วน ๆ เพื่อนำกลับมาใช้ซ้ำ"],
+            ["import/export", "คำสั่งดึงเข้า/ส่งออกโค้ดระหว่างไฟล์"],
+            [
+              "destructuring",
+              "การดึงค่าจากอ็อบเจกต์/อาเรย์ออกมาเป็นตัวแปรอย่างรวบรัด",
+            ],
+            [
+              "spread (...)",
+              "ตัวดำเนินการกระจายค่า ใช้คัดลอกหรือรวมอาเรย์/อ็อบเจกต์",
+            ],
+            [
+              "template literal",
+              "ข้อความที่ใช้ backtick และแทรกตัวแปรด้วย ${ }",
+            ],
+            ["ternary", "ตัวดำเนินการเงื่อนไขแบบสั้น: เงื่อนไข ? จริง : เท็จ"],
+            ["map()", "เมท็อดแปลงทุกสมาชิกของอาเรย์เป็นค่าใหม่ คืนอาเรย์ใหม่"],
+            ["filter()", "เมท็อดคัดกรองสมาชิกของอาเรย์ตามเงื่อนไข"],
+            ["reduce()", "เมท็อดยุบอาเรย์ให้เหลือค่าเดียว เช่น หาผลรวม"],
+            [
+              "event",
+              "เหตุการณ์ที่เกิดขึ้น เช่น การคลิก การพิมพ์ การเลื่อนหน้าจอ",
+            ],
+            [
+              "truthy/falsy",
+              "ค่าที่ถูกตีความเป็นจริงหรือเท็จเมื่ออยู่ในเงื่อนไข",
+            ],
+            [
+              "=== / ==",
+              "=== เทียบทั้งค่าและชนิด (ควรใช้ตัวนี้) ส่วน == แปลงชนิดก่อนเทียบ",
+            ],
+          ],
+        ],
+        ts: [
+          "TypeScript",
+          [
+            [
+              "TypeScript",
+              "JavaScript ที่เพิ่มระบบชนิดข้อมูล ช่วยจับข้อผิดพลาดตั้งแต่ตอนเขียน",
+            ],
+            [
+              "type",
+              "ชนิดของข้อมูล บอกว่าค่าควรเป็นอะไร เช่น string หรือ number",
+            ],
+            [
+              "type annotation",
+              "การระบุชนิดข้อมูลให้ตัวแปร/ฟังก์ชันด้วยเครื่องหมาย :",
+            ],
+            [
+              "type inference",
+              "ความสามารถของ TypeScript ในการเดาชนิดให้เองโดยไม่ต้องระบุ",
+            ],
+            [
+              "interface",
+              "การอธิบายโครงสร้างของอ็อบเจกต์ว่ามีพร็อพเพอร์ตี้อะไรบ้าง",
+            ],
+            [
+              "type alias",
+              "การตั้งชื่อเล่นให้ชนิดข้อมูลด้วยคำว่า type คล้าย interface",
+            ],
+            [
+              "union type",
+              "ชนิดที่เป็นได้หลายแบบ คั่นด้วย | เช่น string | number",
+            ],
+            [
+              "literal type",
+              'ชนิดที่จำกัดค่าเฉพาะค่าเดียว เช่น "loading" เท่านั้น',
+            ],
+            [
+              "optional (?)",
+              "พร็อพเพอร์ตี้ที่ใส่หรือไม่ใส่ก็ได้ ระบุด้วยเครื่องหมาย ?",
+            ],
+            [
+              "generic <T>",
+              "ชนิดข้อมูลแบบยืดหยุ่นที่กำหนดทีหลัง ทำให้นำโค้ดไปใช้ซ้ำได้หลายชนิด",
+            ],
+            ["any", "ชนิดที่ปิดการตรวจสอบ รับได้ทุกอย่าง ควรหลีกเลี่ยง"],
+            ["unknown", "คล้าย any แต่ปลอดภัยกว่า บังคับให้ตรวจสอบชนิดก่อนใช้"],
+            ["void", "ใช้บอกว่าฟังก์ชันไม่คืนค่าใด ๆ"],
+            ["enum", "ชุดค่าคงที่ที่ตั้งชื่อได้ เช่น สถานะ Active, Inactive"],
+            ["tuple", "อาเรย์ที่กำหนดจำนวนและชนิดของแต่ละตำแหน่งไว้ชัดเจน"],
+            ["readonly", "ทำให้พร็อพเพอร์ตี้นั้นแก้ค่าไม่ได้หลังกำหนดแล้ว"],
+            [
+              "tsc",
+              "ตัวคอมไพล์ของ TypeScript ที่แปลงโค้ด .ts เป็น JavaScript ปกติ",
+            ],
+          ],
+        ],
+        react: [
+          "React",
+          [
+            [
+              "React",
+              "ไลบรารี JavaScript สำหรับสร้างหน้าจอผู้ใช้ด้วยแนวคิดคอมโพเนนต์",
+            ],
+            [
+              "component",
+              "ชิ้นส่วน UI ที่ใช้ซ้ำได้ เขียนเป็นฟังก์ชันที่คืนค่าหน้าตาออกมา",
+            ],
+            [
+              "functional component",
+              "คอมโพเนนต์ที่เขียนเป็นฟังก์ชัน รูปแบบมาตรฐานปัจจุบัน",
+            ],
+            [
+              "JSX",
+              "ไวยากรณ์คล้าย HTML ที่เขียนปนใน JavaScript เพื่อบรรยายหน้าตา UI",
+            ],
+            [
+              "props",
+              "ข้อมูลที่ส่งจากคอมโพเนนต์แม่ไปลูก เป็นแบบอ่านอย่างเดียว",
+            ],
+            [
+              "state",
+              "ข้อมูลภายในคอมโพเนนต์ที่เปลี่ยนได้ เมื่อเปลี่ยนหน้าจอจะวาดใหม่",
+            ],
+            [
+              "hook",
+              "ฟังก์ชันพิเศษของ React ที่ขึ้นต้นด้วย use เพื่อเพิ่มความสามารถ",
+            ],
+            ["useState", "Hook สำหรับสร้างและจัดการ state ในคอมโพเนนต์"],
+            [
+              "useEffect",
+              "Hook สำหรับสั่งงานเสริม (side effect) เช่น ดึงข้อมูลหลังแสดงผล",
+            ],
+            [
+              "useRef",
+              "Hook ที่เก็บค่าโดยไม่ทำให้คอมโพเนนต์วาดใหม่ มักใช้ชี้ไป element",
+            ],
+            ["useContext", "Hook สำหรับอ่านข้อมูลที่แชร์ผ่าน Context"],
+            ["useReducer", "Hook จัดการ state ที่ซับซ้อนด้วยฟังก์ชัน reducer"],
+            ["useMemo", "Hook จำผลลัพธ์การคำนวณที่หนักไว้ใช้ซ้ำ"],
+            ["useCallback", "Hook จำตัวฟังก์ชันไว้ใช้ซ้ำ"],
+            [
+              "custom hook",
+              "Hook ที่เราสร้างเองเพื่อรวมตรรกะที่ใช้ซ้ำไว้ที่เดียว",
+            ],
+            [
+              "Virtual DOM",
+              "สำเนา DOM ในหน่วยความจำที่ React ใช้คำนวณว่าต้องอัปเดตอะไรให้น้อยที่สุด",
+            ],
+            [
+              "re-render",
+              "การที่ React วาดคอมโพเนนต์ใหม่เมื่อ state หรือ props เปลี่ยน",
+            ],
+            [
+              "key",
+              "ค่าประจำตัวที่ไม่ซ้ำ ใส่ให้แต่ละชิ้นในรายการเพื่อให้ React ติดตามได้ถูก",
+            ],
+            ["conditional rendering", "การเลือกแสดงผล UI ต่างกันตามเงื่อนไข"],
+            [
+              "lifting state up",
+              "การย้าย state ขึ้นไปไว้ที่คอมโพเนนต์แม่ให้ลูกหลายตัวใช้ร่วมกัน",
+            ],
+            [
+              "controlled component",
+              "ช่องกรอกที่ค่าถูกควบคุมด้วย state ของ React",
+            ],
+            ["children", "เนื้อหาที่ถูกวางไว้ระหว่างแท็กเปิด-ปิดของคอมโพเนนต์"],
+            [
+              "Fragment",
+              "ตัวห่อหลาย element โดยไม่เพิ่มแท็กจริงใน DOM เขียนเป็น <> </>",
+            ],
+            [
+              "side effect",
+              "งานที่กระทบสิ่งภายนอกคอมโพเนนต์ เช่น เรียก API ตั้งเวลา",
+            ],
+            [
+              "dependency array",
+              "ลิสต์ค่าใน useEffect ที่บอกว่าจะให้ effect ทำงานซ้ำเมื่อค่าใดเปลี่ยน",
+            ],
+            [
+              "event handler",
+              "ฟังก์ชันที่ทำงานเมื่อเกิดเหตุการณ์ เช่น onClick, onChange",
+            ],
+            [
+              "Context",
+              "ระบบแชร์ข้อมูลให้คอมโพเนนต์หลายตัวเข้าถึงได้โดยไม่ต้องส่ง props ทีละชั้น",
+            ],
+            [
+              "prop drilling",
+              "การส่ง props ผ่านหลายชั้นจนยุ่งยาก ปัญหาที่ Context ช่วยแก้",
+            ],
+            [
+              "SPA",
+              "Single Page Application เว็บที่โหลดหน้าเดียวแล้วสลับเนื้อหาโดยไม่รีโหลด",
+            ],
+            ["mount/unmount", "ช่วงที่คอมโพเนนต์ถูกนำเข้า/นำออกจากหน้าจอ"],
+            [
+              "React.memo",
+              "ตัวห่อคอมโพเนนต์เพื่อข้ามการ render เมื่อ props ไม่เปลี่ยน",
+            ],
+            ["StrictMode", "โหมดช่วยตรวจหาปัญหาที่อาจซ่อนอยู่ระหว่างพัฒนา"],
+            [
+              "React Router",
+              "ไลบรารีสำหรับสลับหน้าใน SPA โดยไม่รีโหลดทั้งหน้า",
+            ],
+          ],
+        ],
+        reactts: [
+          "React + TypeScript",
+          [
+            [
+              "interface Props",
+              "การประกาศหน้าตาของ props ด้วย interface เพื่อกำหนดชนิดให้ชัดเจน",
+            ],
+            [
+              "ReactNode",
+              "ชนิดข้อมูลที่ครอบคลุมทุกสิ่งที่ React แสดงผลได้ มักใช้กับ children",
+            ],
+            [
+              "useState<T>",
+              "การระบุชนิดให้ state ผ่านวงเล็บมุม เช่น useState<number>(0)",
+            ],
+            [
+              "React.ChangeEvent",
+              "ชนิดของเหตุการณ์เมื่อค่าของช่องกรอกเปลี่ยน ใช้กับ onChange",
+            ],
+            [
+              "React.FormEvent",
+              "ชนิดของเหตุการณ์เมื่อฟอร์มถูกส่ง ใช้กับ onSubmit",
+            ],
+            [".tsx", "นามสกุลไฟล์ของคอมโพเนนต์ React ที่เขียนด้วย TypeScript"],
+          ],
+        ],
+        css: [
+          "CSS",
+          [
+            [
+              "selector",
+              "ตัวเลือกว่าจะจัดแต่ง element ไหน เช่น .btn หรือ #main",
+            ],
+            [
+              "property",
+              "คุณสมบัติที่ปรับแต่งได้ เช่น color, padding, font-size",
+            ],
+            [
+              "box model",
+              "แนวคิดว่าทุก element มี เนื้อหา + padding + border + margin",
+            ],
+            ["padding", "ระยะห่างภายในขอบ ระหว่างเนื้อหากับเส้นขอบ"],
+            ["margin", "ระยะห่างภายนอก ระหว่าง element กับสิ่งรอบข้าง"],
+            ["flexbox", "ระบบจัดวางในแนวเดียว เหมาะกับการเรียงและจัดกึ่งกลาง"],
+            ["grid", "ระบบจัดวางแบบตาราง กำหนดแถวและคอลัมน์ได้"],
+            ["className", "แอตทริบิวต์ใน JSX ที่ใช้แทน class ของ HTML"],
+            [
+              "CSS Modules",
+              "ไฟล์ .module.css ที่ชื่อคลาสไม่ชนกันระหว่างคอมโพเนนต์",
+            ],
+            [
+              "Tailwind CSS",
+              "เฟรมเวิร์ก CSS ที่เขียนสไตล์เป็นคลาสสำเร็จรูปใน JSX โดยตรง",
+            ],
+            [
+              "media query",
+              "กฎ CSS ที่ปรับสไตล์ตามขนาดหน้าจอ ทำให้ responsive",
+            ],
+            ["inline style", "การใส่สไตล์โดยตรงผ่านอ็อบเจกต์ใน prop style"],
+          ],
+        ],
+        git: [
+          "Git",
+          [
+            [
+              "Git",
+              "ระบบติดตามการเปลี่ยนแปลงของโค้ด ช่วยย้อนกลับและทำงานเป็นทีม",
+            ],
+            ["GitHub", "บริการเก็บโค้ด Git ออนไลน์ ใช้แชร์และทำงานร่วมกัน"],
+            [
+              "repository",
+              "ที่เก็บโปรเจกต์พร้อมประวัติทั้งหมด (เรียกสั้น ๆ ว่า repo)",
+            ],
+            ["commit", "การบันทึกสถานะของโค้ด ณ จุดหนึ่ง เป็นเหมือน snapshot"],
+            ["branch", "สายงานแยกที่ให้พัฒนาฟีเจอร์โดยไม่กระทบโค้ดหลัก"],
+            ["merge", "การรวมการเปลี่ยนแปลงจาก branch หนึ่งเข้าอีก branch"],
+            ["clone", "การคัดลอกโปรเจกต์จากออนไลน์มาที่เครื่อง"],
+            ["pull", "การดึงการเปลี่ยนแปลงล่าสุดจากออนไลน์มารวมกับของเรา"],
+            ["push", "การส่งการเปลี่ยนแปลงของเราขึ้นไปออนไลน์"],
+            ["pull request", "คำขอให้รีวิวและรวมโค้ดของเราเข้าโปรเจกต์หลัก"],
+            [".gitignore", "ไฟล์ที่บอก Git ว่าไฟล์/โฟลเดอร์ไหนไม่ต้องติดตาม"],
+          ],
+        ],
+        tool: [
+          "เครื่องมือและการตั้งค่า",
+          [
+            [
+              "Node.js",
+              "โปรแกรมที่ทำให้รัน JavaScript นอกเบราว์เซอร์ได้ จำเป็นต่อการพัฒนา",
+            ],
+            ["npm", "ตัวจัดการแพ็กเกจของ Node ใช้ติดตั้งและจัดการไลบรารี"],
+            ["npm install", "คำสั่งติดตั้งไลบรารีที่โปรเจกต์ต้องใช้"],
+            ["package.json", "ไฟล์บันทึกรายชื่อไลบรารีและคำสั่งของโปรเจกต์"],
+            ["node_modules", "โฟลเดอร์เก็บไลบรารีที่ติดตั้งทั้งหมด"],
+            ["dependency", "ไลบรารีภายนอกที่โปรเจกต์เราต้องพึ่งพา"],
+            ["Vite", "เครื่องมือสร้างและรันโปรเจกต์ที่เร็วและนิยมในปัจจุบัน"],
+            [
+              "bundler",
+              "เครื่องมือที่รวมไฟล์โค้ดหลายไฟล์ให้พร้อมใช้บนเบราว์เซอร์",
+            ],
+            ["build", "ขั้นตอนแปลงโค้ดให้เป็นไฟล์พร้อมใช้งานจริง (production)"],
+            [
+              "dev server",
+              "เซิร์ฟเวอร์ระหว่างพัฒนาที่ให้ดูผลงานบนเครื่องตัวเอง",
+            ],
+            [
+              "Hot Reload (HMR)",
+              "การอัปเดตหน้าจอทันทีเมื่อแก้โค้ดโดยไม่ต้องรีเฟรช",
+            ],
+            ["ESLint", "เครื่องมือตรวจหาข้อผิดพลาดและสไตล์โค้ดที่ไม่เหมาะสม"],
+            ["Prettier", "เครื่องมือจัดรูปแบบโค้ดให้สวยและสม่ำเสมออัตโนมัติ"],
+            ["terminal", "หน้าต่างพิมพ์คำสั่งเพื่อสั่งงานเครื่องมือต่าง ๆ"],
+            [
+              "VS Code",
+              "โปรแกรมแก้ไขโค้ดยอดนิยม ฟรี เหมาะกับ React/TypeScript",
+            ],
+          ],
+        ],
+      };
+
+      /* ===== syntax highlighter ===== */
+      const KW = [
+        "const",
+        "let",
+        "var",
+        "function",
+        "return",
+        "if",
+        "else",
+        "for",
+        "while",
+        "do",
+        "switch",
+        "case",
+        "break",
+        "continue",
+        "new",
+        "class",
+        "extends",
+        "implements",
+        "import",
+        "export",
+        "from",
+        "default",
+        "async",
+        "await",
+        "try",
+        "catch",
+        "finally",
+        "throw",
+        "typeof",
+        "instanceof",
+        "this",
+        "super",
+        "interface",
+        "type",
+        "enum",
+        "as",
+        "public",
+        "private",
+        "protected",
+        "readonly",
+        "static",
+        "void",
+        "null",
+        "undefined",
+        "true",
+        "false",
+      ];
+      const BI = [
+        "string",
+        "number",
+        "boolean",
+        "any",
+        "unknown",
+        "never",
+        "object",
+        "symbol",
+        "useState",
+        "useEffect",
+        "useRef",
+        "useContext",
+        "useReducer",
+        "useMemo",
+        "useCallback",
+        "createContext",
+        "useState",
+        "React",
+        "ReactNode",
+        "console",
+        "document",
+        "window",
+        "Promise",
+        "Array",
+        "Object",
+        "Map",
+        "Set",
+        "JSON",
+        "Math",
+        "fetch",
+        "setInterval",
+        "clearInterval",
+        "setTimeout",
+        "addEventListener",
+        "removeEventListener",
+      ];
+      function escHTML(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+      function highlight(raw) {
+        const s = escHTML(raw.replace(/\t/g, "  "));
+        const re = new RegExp(
+          "(\\/\\/[^\\n]*)" +
+            "|(\\/\\*[\\s\\S]*?\\*\\/)" +
+            "|(\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|`(?:\\\\.|[^`\\\\])*`)" +
+            "|(&lt;\\/?[A-Za-z][\\w.]*)" +
+            "|(\\b\\d+(?:\\.\\d+)?\\b)" +
+            "|([A-Za-z_$][\\w$]*)",
+          "g",
+        );
+        return s.replace(re, (m, c1, c2, str, tag, numv, ident) => {
+          if (c1) return '<span class="t-com">' + c1 + "</span>";
+          if (c2) return '<span class="t-com">' + c2 + "</span>";
+          if (str) return '<span class="t-str">' + str + "</span>";
+          if (tag) return '<span class="t-tag">' + tag + "</span>";
+          if (numv) return '<span class="t-num">' + numv + "</span>";
+          if (ident) {
+            if (KW.indexOf(ident) >= 0)
+              return '<span class="t-kw">' + ident + "</span>";
+            if (BI.indexOf(ident) >= 0)
+              return '<span class="t-bi">' + ident + "</span>";
+            return ident;
+          }
+          return m;
+        });
+      }
+      /* transform code placeholders */
+      document.querySelectorAll("script[data-lang]").forEach((sc) => {
+        const raw = sc.textContent.replace(/^\n+|\s+$/g, "");
+        const lang = sc.getAttribute("data-lang");
+        const fig = document.createElement("figure");
+        fig.className = "code";
+        const cap = document.createElement("div");
+        cap.className = "cap";
+        cap.innerHTML =
+          '<span class="dots"><i></i><i></i><i></i></span><span class="lang">' +
+          lang +
+          '</span><button class="copy">คัดลอก</button>';
+        const pre = document.createElement("pre");
+        const code = document.createElement("code");
+        code.innerHTML = highlight(raw);
+        pre.appendChild(code);
+        fig.appendChild(cap);
+        fig.appendChild(pre);
+        cap.querySelector(".copy").addEventListener("click", function () {
+          navigator.clipboard.writeText(raw).then(() => {
+            this.textContent = "คัดลอกแล้ว ✓";
+            this.classList.add("done");
+            setTimeout(() => {
+              this.textContent = "คัดลอก";
+              this.classList.remove("done");
+            }, 1500);
+          });
+        });
+        sc.replaceWith(fig);
+      });
+
+      /* ===== build glossary ===== */
+      const glist = document.getElementById("glossary-list");
+      let TOTAL = 0;
+      Object.keys(GLOSSARY).forEach((cat) => {
+        const [label, rows] = GLOSSARY[cat];
+        const head = document.createElement("div");
+        head.className = "gcat";
+        head.dataset.catHead = cat;
+        head.textContent = label;
+        glist.appendChild(head);
+        rows.forEach(([term, def]) => {
+          TOTAL++;
+          const row = document.createElement("div");
+          row.className = "grow";
+          row.dataset.cat = cat;
+          row.dataset.search = (term + " " + def).toLowerCase();
+          const t = document.createElement("div");
+          t.className = "term";
+          t.textContent = term;
+          const d = document.createElement("div");
+          d.className = "def";
+          d.textContent = def;
+          row.appendChild(t);
+          row.appendChild(d);
+          glist.appendChild(row);
+        });
+      });
+      const gInput = document.getElementById("gInput");
+      const gCount = document.getElementById("gCount");
+      const gEmpty = document.getElementById("gEmpty");
+      let activeCat = "all";
+      function filterGlossary() {
+        const q = gInput.value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll(".grow").forEach((r) => {
+          const okCat = activeCat === "all" || r.dataset.cat === activeCat;
+          const okQ = !q || r.dataset.search.indexOf(q) >= 0;
+          const vis = okCat && okQ;
+          r.style.display = vis ? "" : "none";
+          if (vis) shown++;
+        });
+        document.querySelectorAll("[data-cat-head]").forEach((h) => {
+          const c = h.dataset.catHead;
+          if (activeCat !== "all" && c !== activeCat) {
+            h.style.display = "none";
+            return;
+          }
+          const any = Array.from(
+            document.querySelectorAll('.grow[data-cat="' + c + '"]'),
+          ).some((r) => r.style.display !== "none");
+          h.style.display = any ? "" : "none";
+        });
+        gCount.textContent = shown + " / " + TOTAL + " คำ";
+        gEmpty.style.display = shown === 0 ? "" : "none";
+      }
+      gInput.addEventListener("input", filterGlossary);
+      document.getElementById("chips").addEventListener("click", (e) => {
+        if (!e.target.classList.contains("chip")) return;
+        document
+          .querySelectorAll(".chip")
+          .forEach((c) => c.classList.remove("active"));
+        e.target.classList.add("active");
+        activeCat = e.target.dataset.cat;
+        filterGlossary();
+      });
+      filterGlossary();
+
+      /* ===== nav filter ===== */
+      document
+        .getElementById("navFilter")
+        .addEventListener("input", function () {
+          const q = this.value.trim().toLowerCase();
+          document.querySelectorAll("#nav a").forEach((a) => {
+            a.style.display =
+              a.textContent.toLowerCase().indexOf(q) >= 0 ? "" : "none";
+          });
+        });
+
+      /* ===== scrollspy + progress ===== */
+      const links = Array.from(document.querySelectorAll("#nav a"));
+      const sections = links.map((a) =>
+        document.querySelector(a.getAttribute("href")),
+      );
+      const prog = document.getElementById("progress");
+      function onScroll() {
+        const st = window.scrollY,
+          h = document.documentElement.scrollHeight - window.innerHeight;
+        prog.style.width = (h > 0 ? (st / h) * 100 : 0) + "%";
+        let idx = 0;
+        sections.forEach((s, i) => {
+          if (s && s.offsetTop <= st + 120) idx = i;
+        });
+        links.forEach((a, i) => a.classList.toggle("active", i === idx));
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      /* close mobile nav on link click */
+      document
+        .querySelectorAll("#nav a")
+        .forEach((a) =>
+          a.addEventListener("click", () =>
+            document.body.classList.remove("nav-open"),
+          ),
+        );
+
+      /* ===== theme + top ===== */
+      const themeBtn = document.getElementById("themeBtn");
+      themeBtn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+      });
+      document
+        .getElementById("topBtn")
+        .addEventListener("click", () =>
+          window.scrollTo({ top: 0, behavior: "smooth" }),
+        );
+    </script>
+  </body>
+</html>
